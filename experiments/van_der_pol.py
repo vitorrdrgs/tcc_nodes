@@ -1,11 +1,11 @@
-"""Run a Neural ODE experiment on the Van der Pol oscillator.
+"""Run a Neural ODE experiment on the Van der Pol oscillator.
 
-This script generates synthetic trajectories from the Van der Pol
+This script generates synthetic trajectories from the Van der Pol
 oscillator, trains a neural network to approximate the underlying vector
 field using the Neural ODE framework, and evaluates the trained model on
-held‑out data. Visualisations of sample trajectories and the learned
+held-out data. Visualisations of sample trajectories and the learned
 vector field are saved to the results directory. Hyperparameters can
-be configured via command‑line arguments.
+be configured via command-line arguments.
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ def main(args: argparse.Namespace) -> None:
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Train a Neural ODE on the Van der Pol oscillator.')
+    parser = argparse.ArgumentParser(description='Train a Neural ODE on the Van der Pol oscillator.')
     parser.add_argument('--num_trajectories', type=int, default=20)
     parser.add_argument('--t_end', type=float, default=20.0)
     parser.add_argument('--n_points', type=int, default=1000)
@@ -131,7 +131,7 @@ if __name__ == '__main__':
     parser.add_argument('--x0_max', type=float, default=2.0)
     parser.add_argument('--y0_min', type=float, default=-2.0)
     parser.add_argument('--y0_max', type=float, default=2.0)
-    parser.add_argument('--mu', type=float, default=2.0, help='Nonlinearity parameter for Van der Pol')
+    parser.add_argument('--mu', type=float, default=2.0, help='Nonlinearity parameter for Van der Pol')
     parser.add_argument('--train_ratio', type=float, default=0.7)
     parser.add_argument('--val_ratio', type=float, default=0.15)
     parser.add_argument('--hidden_dims', type=int, nargs='+', default=[64, 64])

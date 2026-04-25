@@ -3,8 +3,8 @@
 This script loads a trained Neural ODE model and evaluates it on
 trajectories generated from initial conditions outside the training
 range. The purpose is to assess the model's ability to extrapolate to
-unseen states. The script supports both the Lotka–Volterra and
-Van der Pol systems depending on the command‑line argument ``--system``.
+unseen states. The script supports both the Lotka-Volterra and
+Van der Pol systems depending on the command-line argument --system.
 """
 
 from __future__ import annotations

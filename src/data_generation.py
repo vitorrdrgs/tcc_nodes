@@ -1,20 +1,11 @@
 """Synthetic data generation for neural ODE experiments.
 
 This module provides utilities to generate trajectories from dynamical
-systems defined in :mod:`dynamic_systems`. Trajectories are generated via
-SciPy's :func:`~scipy.integrate.solve_ivp` integrator, supporting multiple
+systems defined in mod dynamic_systems. Trajectories are generated via
+SciPy's func ~scipy.integrate.solve_ivp integrator, supporting multiple
 initial conditions and returning uniformly sampled time series. It also
 includes helper functions to split a collection of trajectories into
 training, validation and test sets and to persist/reload datasets.
-
-Example
--------
->>> from dynamic_systems import lotka_volterra
->>> from data_generation import generate_trajectories, split_trajectories
->>> import numpy as np
->>> ics = np.array([[1.0, 1.0], [1.5, 0.8], [0.9, 1.2]])
->>> t, trajs = generate_trajectories(lotka_volterra, (0.0, 20.0), 2000, ics, {})
->>> datasets = split_trajectories(trajs)
 
 Functions
 ---------
@@ -47,20 +38,20 @@ def generate_trajectories(
     ----------
     system_func : callable
         Function returning the derivative of the state, following the
-        signature ``f(t, state, **params)``. If ``params`` is provided, they
+        signature f(t, state, **params). If params is provided, they
         will be passed as keyword arguments.
     t_span : tuple of float
-        Interval of integration ``(t_start, t_end)``.
+        Interval of integration (t_start, t_end).
     n_points : int
         Number of time samples to generate (uniformly spaced).
     initial_conditions : ndarray of shape (N, D)
         Array of initial conditions. Each row corresponds to a different
-        trajectory. ``D`` is the dimensionality of the state space.
+        trajectory. D is the dimensionality of the state space.
     params : dict, optional
-        Additional parameters to pass to ``system_func``.
+        Additional parameters to pass to system_func.
     method : str, optional
-        Name of the integration method used by :func:`solve_ivp`. Defaults
-        to ``'RK45'``, which is a good general purpose Runge–Kutta solver.
+        Name of the integration method used by :func:solve_ivp. Defaults
+        to 'RK45', which is a good general purpose Runge-Kutta solver.
     rtol, atol : float, optional
         Relative and absolute tolerances for the solver.
 
@@ -75,11 +66,11 @@ def generate_trajectories(
 
     Notes
     -----
-    ``solve_ivp`` returns times that are not necessarily uniformly spaced.
-    Here we compute the solution on a fine grid defined by ``t_eval`` so
+    solve_ivp returns times that are not necessarily uniformly spaced.
+    Here we compute the solution on a fine grid defined by t_eval so
     that all trajectories share the same temporal discretisation. This is
     important when training Neural ODEs because the solver in PyTorch
-    expects a common ``t`` tensor for all trajectories.
+    expects a common t tensor for all trajectories.
     """
     if params is None:
         params = {}
@@ -124,12 +115,12 @@ def split_trajectories(
     Parameters
     ----------
     trajectories : ndarray, shape (T, N, D)
-        Collection of trajectories as returned by :func:`generate_trajectories`.
+        Collection of trajectories as returned by :func:generate_trajectories.
     train_ratio : float
         Fraction of trajectories assigned to the training set.
     val_ratio : float
         Fraction of trajectories assigned to the validation set. The test
-        fraction is ``1 - train_ratio - val_ratio``.
+        fraction is 1 - train_ratio - val_ratio.
     shuffle : bool, optional
         If True (default), shuffle the order of trajectories before
         splitting. Shuffling helps remove bias from the order in which
@@ -140,9 +131,9 @@ def split_trajectories(
     Returns
     -------
     dict
-        A dictionary with keys ``'train'``, ``'val'`` and ``'test'`` whose
+        A dictionary with keys 'train', 'val' and 'test' whose
         values are arrays of shape (T, M, D) containing the trajectories in
-        each split. ``M`` varies depending on the number of trajectories
+        each split. M varies depending on the number of trajectories
         assigned to each set.
     """
     if seed is not None:
@@ -171,22 +162,22 @@ def split_trajectories(
 
 
 def save_dataset(path: str, t: np.ndarray, datasets: Dict[str, np.ndarray]) -> None:
-    """Save a dataset to disk in NumPy `.npz` format.
+    """Save a dataset to disk in NumPy .npz format.
 
-    The resulting file contains the time vector ``t`` and one array per
-    split. For example, ``datasets['train']`` will be saved under the key
-    ``'train'``.
+    The resulting file contains the time vector t and one array per
+    split. For example, datasets['train'] will be saved under the key
+    'train'.
 
     Parameters
     ----------
     path : str
-        File path where the dataset will be stored. The ``.npz`` extension
+        File path where the dataset will be stored. The .npz extension
         will be appended automatically if not provided.
     t : ndarray
-        One‑dimensional array of time points.
+        One-dimensional array of time points.
     datasets : dict
         Dictionary of trajectory arrays keyed by split names (e.g.,
-        ``'train'``, ``'val'``, ``'test'``). Each array must have shape
+        'train', 'val', 'test'). Each array must have shape
         (T, M, D).
     """
     if not path.endswith('.npz'):
@@ -195,7 +186,7 @@ def save_dataset(path: str, t: np.ndarray, datasets: Dict[str, np.ndarray]) -> N
 
 
 def load_dataset(path: str) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
-    """Load a previously saved dataset from an `.npz` file.
+    """Load a previously saved dataset from an .npz file.
 
     Parameters
     ----------

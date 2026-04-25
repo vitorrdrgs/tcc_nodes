@@ -2,13 +2,13 @@
 
 This module defines neural network classes that can be used as vector
 fields in Neural Ordinary Differential Equations. The networks are built
-using PyTorch and are designed to be compatible with ``torchdiffeq``'s
-``odeint`` integrator, whose signature expects a callable
-``func(t, y)`` returning the derivative at each point.
+using PyTorch and are designed to be compatible with torchdiffeq's
+odeint integrator, whose signature expects a callable
+func(t, y) returning the derivative at each point.
 
 Classes
 -------
-NeuralODEFunc : General MLP used to model the right‑hand side of an ODE.
+NeuralODEFunc : General MLP used to model the right-hand side of an ODE.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def _activation_from_string(name: str) -> Callable[[], nn.Module]:
     """Return a PyTorch activation given its name.
 
     Supported names include 'tanh', 'relu', 'sigmoid', 'elu' and 'leaky_relu'.
-    If an unknown name is provided, ``tanh`` is used by default.
+    If an unknown name is provided, tanh is used by default.
     """
     name = name.lower()
     if name == 'tanh':
@@ -40,14 +40,14 @@ def _activation_from_string(name: str) -> Callable[[], nn.Module]:
 
 
 class NeuralODEFunc(nn.Module):
-    """Multi‑layer perceptron used as the vector field for Neural ODEs.
+    """Multi-layer perceptron used as the vector field for Neural ODEs.
 
-    The network takes as input a batch of states ``y`` of shape ``(batch_size,
-    state_dim)`` and outputs their time derivatives of shape ``(batch_size,
-    state_dim)``. The time ``t`` is included for compatibility with
-    ``torchdiffeq.odeint`` but is ignored by default. If desired, an
-    alternative version could concatenate ``t`` to ``y`` inside
-    ``forward`` to model time‑dependent dynamics.
+    The network takes as input a batch of states y of shape (batch_size,
+    state_dim) and outputs their time derivatives of shape (batch_size,
+    state_dim). The time t is included for compatibility with
+    torchdiffeq.odeint but is ignored by default. If desired, an
+    alternative version could concatenate t to y inside
+    forward to model time-dependent dynamics.
 
     Parameters
     ----------
@@ -57,9 +57,9 @@ class NeuralODEFunc(nn.Module):
         Sizes of hidden layers. At least one value should be provided.
     activation : str
         Name of the activation function applied between layers. See
-        :func:`_activation_from_string` for supported names.
+        _activation_from_string for supported names.
     output_dim : int, optional
-        Dimensionality of the output. Defaults to ``input_dim``.
+        Dimensionality of the output. Defaults to input_dim.
     """
 
     def __init__(self,
@@ -89,21 +89,21 @@ class NeuralODEFunc(nn.Module):
                     nn.init.constant_(m.bias, 0)
 
     def forward(self, t: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
-        """Compute the time derivative at state ``y``.
+        """Compute the time derivative at state y.
 
         Parameters
         ----------
         t : torch.Tensor
             Current time (ignored in this implementation).
-        y : torch.Tensor, shape ``(batch_size, state_dim)``
+        y : torch.Tensor, shape (batch_size, state_dim)
             Current state(s) of the system.
 
         Returns
         -------
-        torch.Tensor, shape ``(batch_size, state_dim)``
+        torch.Tensor, shape (batch_size, state_dim)
             Estimated derivatives of each state.
         """
         # We ignore t because the vector field is autonomous. For
-        # non‑autonomous systems, one could concatenate t to y:
+        # non-autonomous systems, one could concatenate t to y:
         # return self.net(torch.cat([y, t.expand_as(y[..., :1])], dim=-1))
         return self.net(y)

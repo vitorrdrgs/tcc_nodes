@@ -1,5 +1,3 @@
-# TODO: Atualizar README
-
 # Neural ODEs para Sistemas Dinâmicos
 
 Este repositório contém uma implementação de Neural
@@ -43,7 +41,7 @@ pip install -r requirements.txt
    
    ```bash
    cd experiments
-   python lotka_volterra.py --num_trajectories 50 --epochs 3000 --plot
+   python lotka_volterra.py --num_trajectories 50 --n_points 10000 --epochs 3000 --plot
    ```
    
    Isto gera trajetórias sintéticas do sistema presa–predador,
@@ -53,7 +51,7 @@ pip install -r requirements.txt
 2. **Gerar e treinar em Van der Pol**
    
    ```bash
-   python van_der_pol.py --num_trajectories 50 --mu 3.0 --epochs 3000 --plot
+   python van_der_pol.py --num_trajectories 50 --n_points 10000 --mu 3.0 --epochs 3000 --plot
    ```
 
 3. **Teste de generalização**
@@ -63,10 +61,7 @@ pip install -r requirements.txt
    treino. Por exemplo:
 
    ```bash
-   python generalization.py --system lotka_volterra \
-       --model_dir ../results/lotka_volterra \
-       --model_file lotka_volterra_model.pt \
-       --x0_min 1.5 --x0_max 2.5 --y0_min 1.5 --y0_max 2.5 --plot
+   python generalization.py --system lotka_volterra --model_path ../results/timestamp_lotka_volterra/lotka_volterra_model.pt --x0_min 1.5 --x0_max 2.5 --y0_min 1.5 --y0_max 2.5 --plot --n_points 10000
    ```
 
 ## Personalização

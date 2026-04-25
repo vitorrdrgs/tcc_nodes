@@ -4,10 +4,10 @@ This module implements functions to train a Neural ODE on a set of
 trajectories generated from a dynamical system. The core idea is to
 optimize the parameters of a neural network representing the vector
 field so that its flow matches the observed trajectories. The
-implementation uses the ``torchdiffeq`` library to perform the
+implementation uses the torchdiffeq library to perform the
 integration during training.
 
-The training loop supports mini‑batching over different initial
+The training loop supports mini-batching over different initial
 conditions, validation monitoring and optional early stopping. It is
 written to be simple and adaptable for experimentation.
 """
@@ -23,7 +23,7 @@ import torch.nn as nn
 import torch.optim as optim
 
 try:
-    # ``torchdiffeq`` is an optional dependency; import lazily
+    # torchdiffeq is an optional dependency; import lazily
     from torchdiffeq import odeint, odeint_adjoint  # type: ignore
 except ImportError as e:
     raise ImportError(
@@ -58,38 +58,38 @@ def train_neural_ode(
     ----------
     model : nn.Module
         Neural network representing the vector field. It must accept
-        arguments ``(t, y)`` and return time derivatives of ``y``.
+        arguments (t, y) and return time derivatives of y.
     train_data : ndarray, shape (T, N, D)
-        Training trajectories. ``T`` is the number of time steps, ``N`` the
-        number of trajectories and ``D`` the state dimension.
+        Training trajectories. T is the number of time steps, N the
+        number of trajectories and D the state dimension.
     val_data : ndarray or None
         Optional validation trajectories. If provided, the function
         computes validation loss periodically to monitor overfitting.
     t : ndarray, shape (T,)
-        One‑dimensional array of time points shared across all trajectories.
+        One-dimensional array of time points shared across all trajectories.
     num_epochs : int
         Number of epochs (full passes over the training set). Each epoch
-        samples mini‑batches randomly.
+        samples mini-batches randomly.
     batch_size : int
-        Number of trajectories included in each mini‑batch.
+        Number of trajectories included in each mini-batch.
     lr : float
         Learning rate for the Adam optimizer.
     solver : str
-        Integration method passed to ``torchdiffeq.odeint`` (e.g. 'dopri5',
+        Integration method passed to torchdiffeq.odeint (e.g. 'dopri5',
         'rk4', 'adams').
     adjoint : bool
         Whether to use the adjoint sensitivity method for backpropagation.
     device : torch.device or None
         Device to run the computations on. Defaults to CPU; if GPU is
-        available and desired, pass ``torch.device('cuda')``.
+        available and desired, pass torch.device('cuda').
     loss_fn : callable or None
         Loss function applied to predicted and target trajectories. If
-        ``None``, defaults to mean squared error (MSE).
+        None, defaults to mean squared error (MSE).
     val_freq : int
         Frequency (in epochs) with which to compute validation loss.
     patience : int or None
         If provided, enables early stopping. Training stops if the
-        validation loss does not improve for ``patience`` evaluations.
+        validation loss does not improve for patience evaluations.
 
     Returns
     -------
@@ -147,7 +147,7 @@ def train_neural_ode(
         )
 
         model.train()
-        # Sample mini‑batches uniformly from the set of trajectories
+        # Sample mini-batches uniformly from the set of trajectories
         idx = np.random.permutation(n_traj)
         # Partition into batches
         batches = [idx[i:i + batch_size] for i in range(0, n_traj, batch_size)]

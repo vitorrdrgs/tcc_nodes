@@ -5,16 +5,6 @@ synthetic datasets and to produce plots that compare predicted
 trajectories against ground truth. Metrics include mean squared error
 (MSE) and relative error per trajectory. Visualisation functions
 generate time series, phase portraits and vector field plots.
-
-Example
--------
->>> from models import NeuralODEFunc
->>> from trainer import train_neural_ode
->>> from evaluation import evaluate_model, plot_time_series
->>> # After training, evaluate on a test set
->>> metrics = evaluate_model(model, test_data, t)
->>> print(metrics['mse_mean'])
->>> plot_time_series(test_data[:, 0, :], pred[:, 0, :], t)
 """
 
 from __future__ import annotations
@@ -54,7 +44,7 @@ def compute_errors(pred: np.ndarray, target: np.ndarray) -> Tuple[np.ndarray, np
         Mean squared error for each trajectory (averaged over time and state).
     rel_error : ndarray, shape (N,)
         Relative L2 error for each trajectory defined as
-        ``||pred - target||_2 / ||target||_2``.
+        ||pred - target||_2 / ||target||_2.
     """
     # Compute squared differences and average over time and state dimensions
     sq_diff = (pred - target) ** 2  # shape (T, N, D)
