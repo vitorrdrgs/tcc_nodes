@@ -125,8 +125,8 @@ def main(args: argparse.Namespace) -> None:
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Train a Neural ODE on the Van der Pol oscillator.')
     parser.add_argument('--num_trajectories', type=int, default=20)
-    parser.add_argument('--t_end', type=float, default=20.0)
-    parser.add_argument('--n_points', type=int, default=1000)
+    parser.add_argument('--t_end', type=float, default=40.0)
+    parser.add_argument('--n_points', type=int, default=10000)
     parser.add_argument('--x0_min', type=float, default=-2.0)
     parser.add_argument('--x0_max', type=float, default=2.0)
     parser.add_argument('--y0_min', type=float, default=-2.0)

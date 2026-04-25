@@ -140,8 +140,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Train a Neural ODE on the Lotka-Volterra system.')
     # Data generation parameters
     parser.add_argument('--num_trajectories', type=int, default=20, help='Number of trajectories to generate')
-    parser.add_argument('--t_end', type=float, default=20.0, help='End time of simulation')
-    parser.add_argument('--n_points', type=int, default=1000, help='Number of time points per trajectory')
+    parser.add_argument('--t_end', type=float, default=40.0, help='End time of simulation')
+    parser.add_argument('--n_points', type=int, default=10000, help='Number of time points per trajectory')
     parser.add_argument('--x0_min', type=float, default=0.5, help='Minimum initial x')
     parser.add_argument('--x0_max', type=float, default=1.5, help='Maximum initial x')
     parser.add_argument('--y0_min', type=float, default=0.5, help='Minimum initial y')
