@@ -192,6 +192,7 @@ def train_neural_ode(
                     epochs_without_improvement += 1
                     if patience is not None and epochs_without_improvement >= patience:
                         # Stop training early
+                        # Colocar um aviso que ele parou por early stopping
                         break
 
     print()

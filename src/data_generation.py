@@ -82,6 +82,7 @@ def generate_trajectories(
     trajectories = np.zeros((n_points, n_trajectories, state_dim), dtype=float)
 
     # Integrate each initial condition
+    # Tentar utilizar um paralel_for
     for idx, y0 in enumerate(initial_conditions):
         # define wrapper to include params
         def func(t: float, y: np.ndarray) -> np.ndarray:
