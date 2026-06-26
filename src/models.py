@@ -74,6 +74,11 @@ class NeuralODEFunc(nn.Module):
         layers: List[nn.Module] = []
         prev_dim = input_dim
         activation_cls = _activation_from_string(activation)
+        # Deixar possivel para adicionar outro tipo de camada
+        # nao apenas camadas lineares (nao precisa ser MLP)
+
+        # Tambem podemos deixar camadas diferentes com funcoes de
+        # ativacao diferentes (receber uma lista??)
         for h in hidden_dims:
             layers.append(nn.Linear(prev_dim, h))
             layers.append(activation_cls())
@@ -82,6 +87,7 @@ class NeuralODEFunc(nn.Module):
         self.net = nn.Sequential(*layers)
 
         # Weight initialisation: small random values help training stability
+        # Comentar essa parte na apresentação
         for m in self.net.modules():
             if isinstance(m, nn.Linear):
                 nn.init.kaiming_uniform_(m.weight, a=0.01)

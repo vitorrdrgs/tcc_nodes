@@ -51,6 +51,13 @@ def main(args: argparse.Namespace) -> None:
     # Generate synthetic data
     print("Generating trajectories...")
     # Sample random initial conditions within specified ranges
+
+    # Como modelar o sistema com mais dimensoes
+    # Exemplo: 4 dimensoes?
+    # Re-ler 3.3.2 Augmented neural ODEs (baldilou)
+
+    # Sistemas dinamicos nao estruturalmente estaveis
+    # Vamos falar sobre isso
     rng = np.random.default_rng(args.seed)
     x0 = rng.uniform(args.x0_min, args.x0_max, size=args.num_trajectories)
     y0 = rng.uniform(args.y0_min, args.y0_max, size=args.num_trajectories)
