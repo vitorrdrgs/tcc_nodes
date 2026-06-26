@@ -13,6 +13,7 @@ from typing import Dict, Optional, Tuple
 import numpy as np
 import torch
 import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
 from scipy.interpolate import interp1d
 
 try:
@@ -124,127 +125,112 @@ def evaluate_model(
     }
     return metrics
 
-
 def plot_time_series(
     true: np.ndarray,
     pred: np.ndarray,
     t: np.ndarray,
     labels: Optional[Tuple[str, str]] = None,
-    figsize: Tuple[int, int] = (12, 6),
-    dpi: int = 300
+    figsize: Tuple[int, int] = (10, 6)
 ) -> None:
-
-    plt.style.use('seaborn-v0_8-darkgrid')
-
+    
     if labels is None:
-        labels = tuple([f'x{i}' for i in range(true.shape[1])])
+        labels = tuple([f'x{i+1}' for i in range(true.shape[1])])
 
     n_vars = true.shape[1]
-    fig, axes = plt.subplots(n_vars, 1, figsize=figsize, sharex=True, dpi=dpi)
+    
+    fig, axes = plt.subplots(n_vars, 1, figsize=figsize, sharex=True)
 
     if n_vars == 1:
         axes = [axes]
 
+    color_data = '#009CF3'
+    color_pred = '#DF734A'
+
     for i, ax in enumerate(axes):
-        ax.plot(t, true[:, i], label=f'True {labels[i]}', linewidth=1.5)
-        ax.plot(t, pred[:, i], '--', label=f'Pred {labels[i]}', linewidth=1.5, alpha=0.8)
+        ax.plot(t, true[:, i], color=color_data, linestyle='-', linewidth=2, label='data')
+        ax.plot(t, pred[:, i], color=color_pred, linestyle='-', linewidth=2, label='prediction')
 
-        ax.set_ylabel(labels[i], fontsize=11)
-        ax.legend(frameon=True)
-        ax.grid(alpha=0.3)
+        ax.set_ylabel(labels[i])
+        
+        ax.grid(True, color='#EEEEEE', linestyle='-', linewidth=1)
+        
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        ax.spines['left'].set_color('#333333')
+        ax.spines['bottom'].set_color('#333333')
 
-    axes[-1].set_xlabel('Time', fontsize=11)
+        if i == 0:
+            ax.legend(loc='upper right', frameon=True, edgecolor='black', facecolor='white')
 
-    fig.suptitle('Time Series Comparison', fontsize=14)
-    fig.tight_layout()
-
+    axes[-1].set_xlabel('t')
+    
+    plt.tight_layout()
     plt.show()
 
 
 def plot_phase_portrait(
     true: np.ndarray,
-    pred: np.ndarray,
-    figsize: Tuple[int, int] = (6, 6),
-    dpi: int = 300
+    pred: np.ndarray
 ) -> None:
-
+    
     if true.shape[1] != 2:
         raise ValueError("Only 2D systems supported")
 
-    plt.style.use('seaborn-v0_8-darkgrid')
-
-    plt.figure(figsize=figsize, dpi=dpi)
-
-    plt.plot(true[:, 0], true[:, 1], linewidth=1.5, label='True')
-    plt.plot(pred[:, 0], pred[:, 1], '--', linewidth=1.5, label='Predicted', alpha=0.8)
-
-    x0, y0 = true[0, 0], true[0, 1]
-
-    plt.plot(x0, y0, 'ko', markersize=5, label='Initial Point', zorder=5)
-
-    max_dist_x = np.max(np.abs(true[:, 0] - x0))
-    max_dist_y = np.max(np.abs(true[:, 1] - y0))
-
-    max_dist = max(max_dist_x, max_dist_y) * 1.10
-
+    plt.figure()
+    plt.title('Phase Portrait')
     plt.xlabel('x')
     plt.ylabel('y')
-    plt.title('Phase Portrait')
+
+    # Usando o padrão de cores minimalista (verde contínuo e amarelo tracejado)
+    plt.plot(true[:, 0], true[:, 1], color='#009CF3', label='True')
+    plt.plot(pred[:, 0], pred[:, 1], color='#DF734A', label='Predicted')
+
     plt.legend()
-    plt.grid(alpha=0.3)
-    plt.axis('equal')
-
-    plt.xlim(x0 - max_dist, x0 + max_dist)
-    plt.ylim(y0 - max_dist, y0 + max_dist)
-
+    plt.tight_layout()
     plt.show()
 
 
 def plot_vector_field(
     model: torch.nn.Module,
-    xrange=(-2, 2),
-    yrange=(-2, 2),
-    n_grid=30,
-    figsize=(7, 6),
-    dpi=300,
-    device=None
-):
-
-    plt.style.use('seaborn-v0_8-dark')
-
+    xrange: Tuple[float, float] = (-2, 2),
+    yrange: Tuple[float, float] = (-2, 2),
+    n_grid: int = 21,
+    device: Optional[torch.device] = None
+) -> None:
+    
     if device is None:
         device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     model = model.to(device)
 
-    x = np.linspace(*xrange, n_grid)
-    y = np.linspace(*yrange, n_grid)
-    X, Y = np.meshgrid(x, y)
+    plt.figure()
+    plt.title('Learned Vector Field')
+    plt.xlabel('x')
+    plt.ylabel('y')
 
-    grid = np.stack([X.ravel(), Y.ravel()], axis=-1)
+    # Criando o grid utilizando np.mgrid
+    y, x = np.mgrid[yrange[0]:yrange[1]:complex(0, n_grid), xrange[0]:xrange[1]:complex(0, n_grid)]
+    grid = np.stack([x.ravel(), y.ravel()], axis=-1)
 
     with torch.no_grad():
         y0 = torch.tensor(grid, dtype=torch.float32, device=device)
         derivatives = model(torch.tensor(0.0, device=device), y0).cpu().numpy()
 
-    U = derivatives[:, 0].reshape(n_grid, n_grid)
-    V = derivatives[:, 1].reshape(n_grid, n_grid)
-    speed = np.sqrt(U**2 + V**2)
+    U = derivatives[:, 0]
+    V = derivatives[:, 1]
 
-    plt.figure(figsize=figsize, dpi=dpi)
+    # Normalizando as setas para deixá-las com tamanho unitário
+    mag = np.sqrt(U**2 + V**2)
+    mag[mag == 0] = 1.0
+    
+    U = (U / mag).reshape(n_grid, n_grid)
+    V = (V / mag).reshape(n_grid, n_grid)
 
-    strm = plt.streamplot(
-        X, Y, U, V,
-        color=speed,
-        cmap='viridis',
-        density=1.5,
-        linewidth=1
-    )
-
-    plt.colorbar(strm.lines, label='Speed')
-
-    plt.xlabel('x')
-    plt.ylabel('y')
-    plt.title('Learned Vector Field')
-
+    # Plotando com color="black"
+    plt.streamplot(x, y, U, V, color="black")
+    
+    plt.xlim(xrange)
+    plt.ylim(yrange)
+    plt.tight_layout()
+    
     plt.show()

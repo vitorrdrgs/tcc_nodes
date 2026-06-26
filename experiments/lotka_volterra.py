@@ -26,11 +26,15 @@ from src.trainer import train_neural_ode
 from src.evaluation import evaluate_model, plot_time_series, plot_phase_portrait, plot_vector_field
 from src.utils import set_seed, get_device
 
+torch.set_float32_matmul_precision('high')
+
 
 def main(args: argparse.Namespace) -> None:
     # Set random seeds
     set_seed(args.seed)
     device = get_device(args.gpu)
+
+    print(f"Using device: {device}")
     
     # Creating the experiment dir name
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")

@@ -31,6 +31,8 @@ def main(args: argparse.Namespace) -> None:
     set_seed(args.seed)
     device = get_device(args.gpu)
 
+    print(f"Using device: {device}")
+
     # Creating the experiment dir name
     timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     experiment_name = f"{timestamp}_van_der_pol"
